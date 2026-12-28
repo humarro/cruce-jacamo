@@ -20,18 +20,21 @@ Proyecto de Multiagent Systems Foundations.
 
 ## Requisitos
 
-Java 21, Gradle 8 y, para los experimentos, Python 3.10 o posterior con numpy, pandas, scipy y matplotlib.
+Java 21 (JDK) y, para los experimentos, Python 3.10 o posterior con numpy, pandas, scipy y matplotlib.
 
 ## Ejecución
 
+No hace falta instalar Gradle: el lanzador incluido (`gradlew`) lo descarga la primera vez.
+
 ```bash
-gradle run                  # ejecuta cruce.jcm
+.\gradlew.bat run           # Windows: ejecuta cruce.jcm
+./gradlew run               # Linux y Mac
 ```
 
 Para lanzar una configuración concreta:
 
 ```bash
-gradle copiarLibs           # copia las dependencias a lib/ (solo la primera vez)
+./gradlew copiarLibs        # en Windows, .\gradlew.bat copiarLibs; copia las dependencias a lib/ (solo la primera vez)
 python3 experimentos/simular.py --compilar --modo subasta --cw 20 --rondas 500
 ```
 
