@@ -120,8 +120,8 @@ pujas_recibidas(T)   :- not (activa(R2, T) & not puja(T, R2, _)[source(_)]).
 
 +!segun_perfil(agresivo, _, _, _, cruzar).
 // cooperativo: cede a quien llegó antes y, si llegaron a la vez, a quien viene por su derecha
-+!segun_perfil(cooperativo, T, R, Tau, A) : cabeza(R, Oi) & derecha(R, D) & derecha(I, R)
-   <- if (rival(R, D, T) & cabeza(D, Od) & Od == Oi & rival(R, I, T) & cabeza(I, Oiz) & Oiz == Oi) {
++!segun_perfil(cooperativo, T, R, Tau, A) : cabeza(R, Oi) & derecha(R, D)
+   <- if (cabeza(norte, Oi) & cabeza(este, Oi) & cabeza(sur, Oi) & cabeza(oeste, Oi)) {
           !mixta(Tau, A)                                    // empate en ciclo: nadie tiene a quién ceder
       } elif (rival(R, R2, T) & cabeza(R2, O2) & (O2 < Oi | (O2 == Oi & R2 == D))) {
           A = ceder

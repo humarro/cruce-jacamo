@@ -15,10 +15,12 @@ Proyecto de Multiagent Systems Foundations.
 | `src/org/org.xml` | Organización Moise: roles `cumplidor` e `incumplidor` y norma de prioridad |
 | `experimentos/simular.py` | Genera el `.jcm` de una configuración y la ejecuta |
 | `experimentos/plan.py` | Plan experimental completo: escenarios 1 a 4, 10 semillas |
+| `experimentos/analizar.py`, `graficas.py` | Métricas y figuras de la memoria |
+| `experimentos/datos/` | Métricas de las 470 simulaciones y su resumen (media e IC del 95 %) |
 
 ## Requisitos
 
-Java 21, Gradle 8 y, para los experimentos, Python 3.10 o posterior.
+Java 21, Gradle 8 y, para los experimentos, Python 3.10 o posterior con numpy, pandas, scipy y matplotlib.
 
 ## Ejecución
 
@@ -31,6 +33,14 @@ Para lanzar una configuración concreta:
 ```bash
 gradle copiarLibs           # copia las dependencias a lib/ (solo la primera vez)
 python3 experimentos/simular.py --compilar --modo subasta --cw 20 --rondas 500
+```
+
+Para repetir todos los experimentos (unas 2 horas con 2 procesos; se puede interrumpir y reanudar):
+
+```bash
+python3 experimentos/plan.py 2
+python3 experimentos/analizar.py
+python3 experimentos/graficas.py
 ```
 
 Modos: `puro`, `reputacion`, `subasta`, `semaforo`, `optimo`. La opción `--norma` activa la prioridad a la derecha. Los CSV se guardan en `resultados/`. La misma semilla produce siempre las mismas decisiones.
