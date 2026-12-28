@@ -1,0 +1,36 @@
+# Cruce inteligente con vehículos autónomos (JaCaMo)
+
+Sistema multiagente que simula un cruce de cuatro ramas sin semáforos en el que cada vehículo autónomo decide, ronda a ronda, si **cede** o **cruza**. Compara el juego sin coordinación con tres mecanismos (norma de prioridad a la derecha, reputación y subasta de segundo precio), con un semáforo fijo como línea base y un coordinador óptimo como referencia.
+
+Proyecto de Multiagent Systems Foundations.
+
+## Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `cruce.jcm` | Proyecto JaCaMo de ejemplo (40 vehículos, modo con reputación) |
+| `src/agt/vehiculo.asl` | Agente vehículo: percepción, comunicación, decisión y cambio de rol |
+| `src/agt/monitor.asl` | Agente auxiliar que detiene el sistema al terminar |
+| `src/env/cruce/` | Artefactos CArtAgO: `Interseccion`, `GeneradorTrafico`, `GestorInterseccion`, `Reputacion`, `Logger` |
+| `src/org/org.xml` | Organización Moise: roles `cumplidor` e `incumplidor` y norma de prioridad |
+| `experimentos/simular.py` | Genera el `.jcm` de una configuración y la ejecuta |
+| `experimentos/plan.py` | Plan experimental completo: escenarios 1 a 4, 10 semillas |
+
+## Requisitos
+
+Java 21, Gradle 8 y, para los experimentos, Python 3.10 o posterior.
+
+## Ejecución
+
+```bash
+gradle run                  # ejecuta cruce.jcm
+```
+
+Para lanzar una configuración concreta:
+
+```bash
+gradle copiarLibs           # copia las dependencias a lib/ (solo la primera vez)
+python3 experimentos/simular.py --compilar --modo subasta --cw 20 --rondas 500
+```
+
+Modos: `puro`, `reputacion`, `subasta`, `semaforo`, `optimo`. La opción `--norma` activa la prioridad a la derecha. Los CSV se guardan en `resultados/`. La misma semilla produce siempre las mismas decisiones.

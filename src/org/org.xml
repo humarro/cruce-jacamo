@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Organización SistemaCruce (apartado 4.4 d y Figura B.1) -->
+<organisational-specification id="sistema_cruce" os-version="0.8"
+    xmlns='http://moise.sourceforge.net/os'
+    xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'
+    xsi:schemaLocation='http://moise.sourceforge.net/os http://moise.sourceforge.net/xml/os.xsd'>
+
+<structural-specification>
+  <role-definitions>
+    <role id="cumplidor"/>
+    <role id="incumplidor"/>
+  </role-definitions>
+  <group-specification id="cruce">
+    <roles>
+      <role id="cumplidor"   min="0" max="1000"/>
+      <role id="incumplidor" min="0" max="1000"/>
+    </roles>
+  </group-specification>
+</structural-specification>
+
+<functional-specification>
+  <scheme id="circulacion">
+    <goal id="flujo_seguro_y_eficiente">
+      <plan operator="sequence">
+        <goal id="respetar_prioridad_derecha"/>
+      </plan>
+    </goal>
+    <mission id="m_norma" min="0" max="1000">
+      <goal id="respetar_prioridad_derecha"/>
+    </mission>
+  </scheme>
+</functional-specification>
+
+<normative-specification>
+  <!-- la norma de prioridad a la derecha solo obliga al rol cumplidor -->
+  <norm id="n_prioridad" type="obligation" role="cumplidor" mission="m_norma"/>
+</normative-specification>
+</organisational-specification>

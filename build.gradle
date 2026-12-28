@@ -1,0 +1,42 @@
+/*
+   Cruce inteligente con vehículos autónomos (JaCaMo 1.3)
+   gradle run          -> ejecuta cruce.jcm
+   gradle copiarLibs   -> copia las dependencias a lib/ para los scripts de experimentos/
+*/
+defaultTasks 'run'
+
+apply plugin: 'java'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+repositories {
+    maven { url "https://raw.githubusercontent.com/jacamo-lang/mvn-repo/master" }
+    maven { url "https://repo.gradle.org/gradle/libs-releases" }
+    mavenCentral()
+}
+
+dependencies {
+    implementation('org.jacamo:jacamo:1.3.0')
+}
+
+sourceSets {
+    main {
+        java { srcDirs = ['src/env', 'src/agt'] }
+        resources { srcDirs = ['src/org', 'src/agt'] }
+    }
+}
+
+tasks.register('run', JavaExec) {
+    dependsOn 'classes'
+    description = 'ejecuta el sistema multiagente'
+    mainClass = 'jacamo.infra.JaCaMoLauncher'
+    args 'cruce.jcm'
+    classpath sourceSets.main.runtimeClasspath
+}
+
+tasks.register('copiarLibs', Copy) {
+    from configurations.runtimeClasspath
+    into 'lib'
+}
