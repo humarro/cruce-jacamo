@@ -90,7 +90,7 @@ def classpath():
     lib = os.environ.get("JACAMO_LIB", os.path.join(RAIZ, "lib"))
     jars = sorted(os.path.join(lib, f) for f in os.listdir(lib) if f.endswith(".jar"))
     extra = [os.path.join(RAIZ, "build", "shim"), os.path.join(RAIZ, "build", "classes")]
-    return ":".join(extra + jars)
+    return os.pathsep.join(extra + jars)
 
 
 def compilar():
@@ -105,7 +105,7 @@ def compilar():
 def ejecutar(cfg, timeout=1800, verbose=False):
     os.makedirs(os.path.join(RAIZ, "build", "jcm"), exist_ok=True)
     fichero = os.path.join(RAIZ, "build", "jcm", f"{cfg.etiqueta}.jcm")
-    with open(fichero, "w") as f:
+    with open(fichero, "w", encoding="utf-8") as f:
         f.write(jcm(cfg))
     env = dict(os.environ, JAVA_TOOL_OPTIONS="")
     cmd = ["java", "-Xss8m", "-Djava.awt.headless=true", "-cp", classpath(), "jacamo.infra.JaCaMoLauncher", fichero]
