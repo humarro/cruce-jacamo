@@ -49,7 +49,8 @@ pujas_recibidas(T)   :- not (activa(R2, T) & not puja(T, R2, _)[source(_)]).
       unirse(W, P).
 
 // ---------------------------------------------------------------- ciclo de cada ronda
-+ronda(T) : soy_cabeza(R) <- !turno(T, R).
+// si el evento se atiende tarde, el vehículo puede creerse ya cabeza de una ronda anterior: se ignora
++ronda(T) : soy_cabeza(R) & cabeza(R, O) & O <= T <- !turno(T, R).
 
 +!turno(T, R) : cabeza(R, O)
    <- Tau = T - O;

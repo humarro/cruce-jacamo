@@ -46,4 +46,4 @@ python3 experimentos/analizar.py
 python3 experimentos/graficas.py
 ```
 
-Modos: `puro`, `reputacion`, `subasta`, `semaforo`, `optimo`. La opción `--norma` activa la prioridad a la derecha. Los CSV se guardan en `resultados/`. La misma semilla produce siempre las mismas decisiones.
+Modos: `puro`, `reputacion`, `subasta`, `semaforo`, `optimo`. La opción `--norma` activa la prioridad a la derecha. Los CSV se guardan en `resultados/`. La misma semilla produce las mismas decisiones, salvo cuando hay incumplidores iniciales: el momento de su cambio de rol puede variar una ronda según la carga del ordenador.
