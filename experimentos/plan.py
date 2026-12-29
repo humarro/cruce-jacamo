@@ -12,7 +12,7 @@ from simular import Config, RAIZ
 
 SEMILLAS = range(1, 11)
 RONDAS = 2000
-BALANCEADO, ALTO, ASIMETRICO = "0.1", "0.3", "0.15,0.05,0.15,0.05"
+BAJO, BALANCEADO, ALTO, ASIMETRICO = "0.05", "0.1", "0.3", "0.15,0.05,0.15,0.05"
 EGO, REA = {"egoista": 1.0}, {"reactivo": 1.0}
 
 
@@ -34,16 +34,21 @@ def configuraciones():
         c[f"e2_coop{x}_puro"] = dict(modo="puro", perfiles={"cooperativo": x / 100, "agresivo": 1 - x / 100})
         if x:
             c[f"e2_reac{x}_rep"] = dict(modo="reputacion", perfiles={"reactivo": x / 100, "agresivo": 1 - x / 100})
+    # cooperativos frente a egoístas racionales; los extremos ya están: 0 % es e1_puro_imp_cw20 y 100 %, e2_coop100_puro
+    for x in (25, 50, 75):
+        c[f"e2_coop{x}_ego"] = dict(modo="puro", perfiles={"cooperativo": x / 100, "egoista": 1 - x / 100})
     # Escenario 3: norma de prioridad a la derecha y roles
     for cw in (5, 20, 100):
         c[f"e3_norma_cw{cw}"] = dict(modo="puro", norma=True, cw=cw, perfiles=EGO)
     for inc in (25, 50, 75, 100):
         c[f"e3_norma_inc{inc}"] = dict(modo="puro", norma=True, incumplidores=inc / 100, perfiles=EGO)
+    for F in (2.5, 5, 10):  # con F = 2 la impaciencia ya incumple F > w_i(tau) en la primera decisión
+        c[f"e3_norma_F{F}"] = dict(modo="puro", norma=True, F=float(F), perfiles=EGO)
     for inc in (0, 50):
         c[f"e3_rep_inc{inc}"] = dict(modo="reputacion", norma=True, incumplidores=inc / 100, perfiles=REA)
         c[f"e3_sub_inc{inc}"] = dict(modo="subasta", norma=True, incumplidores=inc / 100, perfiles=EGO)
     # Escenario 4 (H3): subasta frente a semáforo fijo, con costes de espera heterogéneos
-    for t, lam in (("bal", BALANCEADO), ("alto", ALTO), ("asim", ASIMETRICO)):
+    for t, lam in (("bajo", BAJO), ("bal", BALANCEADO), ("alto", ALTO), ("asim", ASIMETRICO)):
         for m in ("puro", "subasta", "semaforo", "optimo"):
             c[f"e4_{m}_{t}"] = dict(modo=m, lam=lam, w_uniforme=True, perfiles=EGO)
     return c

@@ -63,7 +63,7 @@ def jcm(cfg):
     agentes = []
     for nombre, perfil, w, rol in poblacion(cfg):
         agentes.append(f"""  agent {nombre} : vehiculo.asl {{
-    beliefs: perfil({perfil}), w({w}), semilla({cfg.semilla})
+    beliefs: perfil({perfil}), w({w}), c({C}), f({F}), semilla({cfg.semilla})
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: {rol} in g
   }}""")
@@ -73,7 +73,7 @@ def jcm(cfg):
     focus: cruce.interseccion
   }}
   workspace cruce {{
-    artifact interseccion: cruce.Interseccion("{cfg.modo}", "{b(cfg.norma)}", {C}, {F}, "{b(cfg.impaciencia)}", {cfg.rondas}, {cfg.poblacion}, {cfg.semilla})
+    artifact interseccion: cruce.Interseccion("{cfg.modo}", "{b(cfg.norma)}", "{b(cfg.impaciencia)}", {cfg.rondas}, {cfg.poblacion}, {cfg.semilla})
     artifact trafico: cruce.GeneradorTrafico("{cfg.lam}", {cfg.semilla})
     artifact gestor: cruce.GestorInterseccion("{cfg.gestor()}", 10)
     artifact reputacion: cruce.Reputacion(0.8, 0.5)

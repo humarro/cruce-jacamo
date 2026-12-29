@@ -74,30 +74,44 @@ def e2():
     coma(f); f.savefig(os.path.join(SAL, "fig_e2.pdf"))
 
 
+def e2_ego():
+    """Cooperativos frente a egoístas racionales: ¿le compensa a cada uno su perfil según la composición?"""
+    x = [0, 25, 50, 75, 100]
+    confs = ["e1_puro_imp_cw20"] + [f"e2_coop{i}_ego" for i in x[1:-1]] + ["e2_coop100_puro"]
+    f, a = plt.subplots(1, 2, figsize=(4.9, 2.6))
+    linea(a[0], x, confs, "poa", AZUL, "PoA")
+    linea(a[1], x[:-1], confs[:-1], "coste_egoista", GRIS, "Egoísta", "^")
+    linea(a[1], x[1:], confs[1:], "coste_cooperativo", AZUL, "Cooperativo")
+    a[0].set_title("PoA empírico"); a[1].set_title("Coste por viaje (en w)"); a[1].legend(loc="lower left")
+    for ax in a:
+        ax.set_ylim(0); ax.set_xticks(x); ax.set_xlabel("% de cooperativos")
+    coma(f); f.savefig(os.path.join(SAL, "fig_e2_ego.pdf"))
+
+
 def e34():
-    f, a = plt.subplots(1, 3, figsize=(7.1, 2.6), width_ratios=(1, 1.15, 1.15))
+    f, a = plt.subplots(1, 3, figsize=(7.1, 2.6), width_ratios=(.8, 1.2, 1.4))
     x = [0, 25, 50, 75, 100]
     linea(a[0], x, ["e3_norma_cw20"] + [f"e3_norma_inc{i}" for i in x[1:]], "poa", AZUL, "Con norma")
     y, _ = m(["e1_puro_imp_cw20"], "poa")
     a[0].axhline(y[0], color=GRIS, ls="--", lw=1.5); a[0].text(0, y[0] * 0.97, "Sin norma", color=GRIS, va="top")
     a[0].set_ylim(0); a[0].set_xticks(x); a[0].set_xlabel("% inicial de incumplidores"); a[0].set_title("PoA empírico (norma)")
-    tr, nom = ["bal", "asim", "alto"], ["Normal", "Asimétrico", "Alto"]
+    tr, nom = ["bajo", "bal", "asim", "alto"], ["Bajo", "Normal", "Asimétrico", "Alto"]
     for ax, col, tit in ((a[1], "retraso", "Retraso medio (rondas)"), (a[2], "jain", "Equidad entre ramas (Jain)")):
         for k, (mo, c, n) in enumerate((("subasta", AZUL, "Subasta"), ("semaforo", NARANJA, "Semáforo"))):
             y, e = m([f"e4_{mo}_{i}" for i in tr], col)
             if (mo, col) == ("semaforo", "jain"):  # saturado: el reparto depende del orden de asignación
-                y[2] = e[2] = np.nan
-            p = np.arange(3) + (k - .5) * .36
+                y[-1] = e[-1] = np.nan
+            p = np.arange(len(tr)) + (k - .5) * .36
             ax.bar(p, y, .33, color=c, label=n, yerr=e, error_kw=dict(elinewidth=1, capsize=2, ecolor=TINTA))
             for u, v, s in zip(p, y, e):
                 if np.isnan(v):
                     ax.text(u, .02, "n/a", ha="center", color=GRIS, fontsize=7.5)
                     continue
-                ax.text(u, v + s + ax.get_ylim()[1] * .01, es(v, 1 if col == "retraso" else 2), ha="center", va="bottom", fontsize=7.5)
-        ax.set_xticks(range(3), nom); ax.set_title(tit)
+                ax.text(u, v + s + ax.get_ylim()[1] * .01, es(v, 1 if col == "retraso" else 2), ha="center", va="bottom", fontsize=6.8)
+        ax.set_xticks(range(len(tr)), nom, fontsize=8); ax.set_title(tit)
     a[2].set_ylim(0, 1.2); a[2].set_yticks([0, .25, .5, .75, 1]); a[1].legend(loc="upper left")
     coma(f); f.savefig(os.path.join(SAL, "fig_e34.pdf"))
 
 
 if __name__ == "__main__":
-    e1(); e2(); e34()
+    e1(); e2(); e2_ego(); e34()

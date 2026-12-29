@@ -24,9 +24,9 @@ public class Logger extends Artifact {
 
     private static final Map<String, String> CABECERAS = Map.of(
         "decisiones", "etiqueta,ronda,agente,perfil,rama,tau,w,rho,rivales_activos,cabezas,accion,resultado,sancion,cumplio,posicion",
-        "viajes", "etiqueta,agente,perfil,rama,llegada,cabeza,salida,retraso,coste_espera,colision,sanciones",
+        "viajes", "etiqueta,agente,perfil,rama,llegada,cabeza,salida,retraso,coste_espera,colision,sanciones,paradas",
         "eventos", "etiqueta,ronda,agente,tipo,valor",
-        "rondas", "etiqueta,ronda,cabezas,activas,cruzan,choque");
+        "rondas", "etiqueta,ronda,cabezas,activas,cruzan,choque,bloqueo");
 
     void init(String carpeta, String etiqueta) {
         this.carpeta = carpeta;
