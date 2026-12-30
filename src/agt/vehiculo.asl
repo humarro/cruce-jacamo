@@ -1,8 +1,10 @@
 // Agente vehiculo: decide en cada ronda si cede o cruza (apartados 2.3 y 4.2; Figura B.8).
-// Creencias iniciales que da el .jcm: perfil(P), w(W) (coste de espera base) y semilla(S).
+// Creencias iniciales que da el .jcm: perfil(P), semilla(S) y las preferencias del vehículo, que ningún artefacto le dicta:
+// w(W), coste de espera base; c(C), coste de una colisión; f(F), sanción esperada por cruzar sin prioridad.
 
-// ---------------------------------------------------------------- parámetros (apartados 2.2.9 y 2.3.8)
+// ---------------------------------------------------------------- parámetros (apartados 2.2.9, 2.3.2 y 2.3.8)
 umbral_rep(0.5).          // theta_rep
+l(0).                     // L, coste legal de chocar sin prioridad; el plan experimental no le da valor
 k_rol(2). m_rol(3). ventana_rol(10).
 espera_msg(500).          // tiempo máximo de espera de los mensajes V2V (ms)
 encuentros([]).           // resultados de los últimos M encuentros (ok / malo)
@@ -20,8 +22,30 @@ rival(R, R2, T) :- perpendiculares(R, R2) & activa(R2, T).
 hay_rival(R, T) :- rival(R, _, T).
 
 // coste de espera actual w_i(tau) (impaciencia, apartado 2.2.2)
-w_actual(Tau, WT) :- w(W) & config(_, _, _, _, true) & WT = W * (1 + Tau).
-w_actual(_, W)    :- w(W).
+w_actual(Tau, WT) :- w(W) & config(_, _, true) & WT = W * (1 + Tau).
+w_actual(_, W)    :- w(W) & not config(_, _, true).
+
+// ---------------------------------------------------------------- matriz de utilidad (Tablas 2.1 y 2.2)
+// utilidad(Rho, Tau, MiAccion, AccionDelRival, U): lo que vale para este vehículo cada resultado del encuentro.
+// Interseccion solo aplica las consecuencias físicas: quién pasa, quién espera y quién choca.
+utilidad(_, Tau, ceder, _, U)       :- w_actual(Tau, WT) & U = -WT.
+utilidad(-1, _, cruzar, ceder, U)   :- f(F) & U = -F.
+utilidad(-1, _, cruzar, cruzar, U)  :- c(C) & l(L) & f(F) & U = -(C + L + F).
+utilidad(Rho, _, cruzar, ceder, 0)  :- Rho \== -1.
+utilidad(Rho, _, cruzar, cruzar, U) :- Rho \== -1 & c(C) & U = -C.
+
+// mejor respuesta a una acción del rival: cruzar conviene si vale al menos tanto como ceder
+conviene_cruzar(Rho, Tau, AccRival) :-
+   utilidad(Rho, Tau, cruzar, AccRival, Ux) & utilidad(Rho, Tau, ceder, AccRival, Uc) & Ux >= Uc.
+
+// probabilidad de cruzar en el equilibrio del encuentro repetido (apartado 2.3.7): la que deja indiferente a un rival
+// con esta misma matriz (la del rival es privada) cuando un bloqueo obliga a decidir otra vez. Es la raíz positiva de
+//   (Uxx - Uxc) q^2 + (Uxc - Ucx + Ucc) q - Ucc = 0,   que con la Tabla 2.1 vale q* = sqrt(w_i(tau) / C)
+prob_cruzar(Tau, Q) :-
+   utilidad(0, Tau, cruzar, cruzar, Uxx) & utilidad(0, Tau, cruzar, ceder, Uxc) &
+   utilidad(0, Tau, ceder, cruzar, Ucx) & utilidad(0, Tau, ceder, ceder, Ucc) &
+   K2 = Uxx - Uxc & K1 = Uxc - Ucx + Ucc &
+   Q = (-K1 - math.sqrt(K1 * K1 + 4 * K2 * Ucc)) / (2 * K2).
 
 // posición de prioridad rho (apartado 2.2.9)
 rho(_, 0)  :- presente(norte) & presente(este) & presente(sur) & presente(oeste).
@@ -38,7 +62,7 @@ pujas_recibidas(T)   :- not (activa(R2, T) & not puja(T, R2, _)[source(_)]).
 // ---------------------------------------------------------------- inicio
 !inicio.
 
-+!inicio : perfil(P) & w(W)
++!inicio : perfil(P) & w(W) & c(C)
    <- .wait(focused(_, interseccion, _));
       .wait(focused(_, logger, _));
       .my_name(Me);
@@ -46,7 +70,7 @@ pujas_recibidas(T)   :- not (activa(R2, T) & not puja(T, R2, _)[source(_)]).
       if (play(Me, R0, _)) { +rol_actual(R0) } else { +rol_actual(cumplidor) }
       ?mi_rol(Rol);
       registrarEvento(0, rol, Rol);
-      unirse(W, P).
+      unirse(W, C, P).                                      // declara sus costes para las métricas y el óptimo de referencia
 
 // ---------------------------------------------------------------- ciclo de cada ronda
 // si el evento se atiende tarde, el vehículo puede creerse ya cabeza de una ronda anterior: se ignora
@@ -55,11 +79,11 @@ pujas_recibidas(T)   :- not (activa(R2, T) & not puja(T, R2, _)[source(_)]).
 +!turno(T, R) : cabeza(R, O)
    <- Tau = T - O;
       !limpiar(T);
-      if (config(reputacion, _, _, _, _)) {
+      if (config(reputacion, _, _)) {
           !difundir(cam(T, R))                              // T3: identificador (también en la ronda de reacción)
       }
       if (Tau >= 1) {
-          if (config(subasta, _, _, _, _) & hay_rival(R, T)) {
+          if (config(subasta, _, _) & hay_rival(R, T)) {
               ?w_actual(Tau, B);
               +puja(T, R, B)[source(self)];
               !difundir(puja(T, R, B))                      // T4: puja sellada
@@ -89,18 +113,19 @@ pujas_recibidas(T)   :- not (activa(R2, T) & not puja(T, R2, _)[source(_)]).
 // ---------------------------------------------------------------- decisión (Figura B.8)
 
 // semáforo fijo u óptimo central: se obedece la fase
-+!decidir(_, R, _, A) : config(M, _, _, _, _) & (M == semaforo | M == optimo)
++!decidir(_, R, _, A) : config(M, _, _) & (M == semaforo | M == optimo)
    <- ?eje(R, E);
       if (fase(E)) { A = cruzar } else { A = ceder }.
 
 // escenario con norma de prioridad a la derecha
-+!decidir(T, R, Tau, A) : config(M, true, _, F, _)
++!decidir(T, R, Tau, A) : config(M, true, _)
    <- ?rho(R, Rho);
       ?mi_rol(Rol);
       if (Rol == cumplidor & Rho == -1) {
-          ?w_actual(Tau, WT);
           ?derecha(R, D);
-          if (WT >= F & not activa(D, T)) { A = cruzar }   // impaciencia: cruza en la ronda libre y acepta F
+          // si quien viene por la derecha está en su ronda de reacción no puede cruzar, así que responde a "ceder":
+          // por impaciencia, cruza y acepta la sanción en cuanto w_i(tau) >= F
+          if (not activa(D, T) & conviene_cruzar(-1, Tau, ceder)) { A = cruzar }
           else { A = ceder }
       } elif (Rol == cumplidor & Rho == 1) {
           if (perfil(reactivo) & M == reputacion & hay_rival(R, T)) {
@@ -116,7 +141,7 @@ pujas_recibidas(T)   :- not (activa(R2, T) & not puja(T, R2, _)[source(_)]).
 +!decidir(T, R, Tau, A) <- !mecanismo(T, R, Tau, A).
 
 +!mecanismo(T, R, _, cruzar) : not hay_rival(R, T).        // sin conflicto
-+!mecanismo(T, R, _, A) : config(subasta, _, _, _, _) <- !subasta(T, R, A).
++!mecanismo(T, R, _, A) : config(subasta, _, _) <- !subasta(T, R, A).
 +!mecanismo(T, R, Tau, A) : perfil(P) <- !segun_perfil(P, T, R, Tau, A).
 
 +!segun_perfil(agresivo, _, _, _, cruzar).
@@ -131,7 +156,7 @@ pujas_recibidas(T)   :- not (activa(R2, T) & not puja(T, R2, _)[source(_)]).
    <- ?semilla(S); cruce.ia.azar(S, X);
       if (X < 0.5) { A = cruzar } else { A = ceder }.
 +!segun_perfil(egoista, _, _, Tau, A) <- !mixta(Tau, A).
-+!segun_perfil(reactivo, T, R, Tau, A) : config(reputacion, _, _, _, _)
++!segun_perfil(reactivo, T, R, Tau, A) : config(reputacion, _, _)
    <- !reputaciones(T, R, L);                              // convención de llegada (apartado 2.3.8)
       ?cabeza(R, Oi);
       ?umbral_rep(Th);
@@ -140,10 +165,9 @@ pujas_recibidas(T)   :- not (activa(R2, T) & not puja(T, R2, _)[source(_)]).
       else { !mixta(Tau, A) }.
 +!segun_perfil(reactivo, _, _, Tau, A) <- !mixta(Tau, A).  // juego puro: sin identificadores
 
-// estrategia mixta del equilibrio dinámico: q* = sqrt(w_i(tau) / C) (apartado 2.3.7)
-+!mixta(Tau, A) : config(_, _, C, _, _) & semilla(S)
-   <- ?w_actual(Tau, WT);
-      Q = math.sqrt(WT / C);
+// estrategia mixta del equilibrio dinámico, calculada con la matriz de utilidad (apartado 2.3.7)
++!mixta(Tau, A) : semilla(S)
+   <- ?prob_cruzar(Tau, Q);
       cruce.ia.azar(S, X);
       if (X < Q) { A = cruzar } else { A = ceder }.
 
@@ -174,18 +198,19 @@ pujas_recibidas(T)   :- not (activa(R2, T) & not puja(T, R2, _)[source(_)]).
       } else { A = ceder }.
 
 // ---------------------------------------------------------------- resultado y cambio de rol (apartado 2.2.9)
-@ae1[atomic] +!anotar_encuentro(T, R) : hay_rival(R, T) | (config(_, true, _, _, _) & rho(R, -1))
+@ae1[atomic] +!anotar_encuentro(T, R) : hay_rival(R, T) | (config(_, true, _) & rho(R, -1))
    <- ?encuentros(L); ?ventana_rol(M);
       .concat([ok(T)], L, L1);
       .length(L1, N);
       if (N > M) { .delete(M, L1, L2); -+encuentros(L2) } else { -+encuentros(L1) }.
 +!anotar_encuentro(_, _).
 
-+colision(A, B) : .my_name(Me) & (A == Me | B == Me) & ronda(T)
+// T es la ronda en la que ocurrió el suceso; la creencia ronda(_) puede haber cambiado ya al procesar la señal
++colision(A, B, T) : .my_name(Me) & (A == Me | B == Me)
    <- !malo(T); -+cesiones(0).
-+sancion(Me, _) : .my_name(Me) & ronda(T) <- !malo(T).
++sancion(Me, _, T) : .my_name(Me) <- !malo(T).
 +cruce(Me) : .my_name(Me) <- -+cesiones(0).
-+sancion(Otro, R2) : .my_name(Me) & Otro \== Me & ronda(T) & ultima(T, ceder) & soy_cabeza(R) & perpendiculares(R, R2)
+@cs1[atomic] +sancion(Otro, R2, T) : .my_name(Me) & Otro \== Me & ultima(T, ceder) & soy_cabeza(R) & perpendiculares(R, R2)
    <- ?cesiones(N); -+cesiones(N + 1); !revisar_rol(T).
 
 // una ronda cuenta como mucho una vez, aunque haya colisión y sanción a la vez

@@ -1,201 +1,201 @@
 mas cruce {
   agent vehiculo1 : vehiculo.asl {
-    beliefs: perfil(cooperativo), w(1.0), semilla(1)
+    beliefs: perfil(cooperativo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo2 : vehiculo.asl {
-    beliefs: perfil(egoista), w(1.0), semilla(1)
+    beliefs: perfil(egoista), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo3 : vehiculo.asl {
-    beliefs: perfil(cooperativo), w(1.0), semilla(1)
+    beliefs: perfil(cooperativo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo4 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo5 : vehiculo.asl {
-    beliefs: perfil(egoista), w(1.0), semilla(1)
+    beliefs: perfil(egoista), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo6 : vehiculo.asl {
-    beliefs: perfil(cooperativo), w(1.0), semilla(1)
+    beliefs: perfil(cooperativo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo7 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo8 : vehiculo.asl {
-    beliefs: perfil(egoista), w(1.0), semilla(1)
+    beliefs: perfil(egoista), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo9 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo10 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo11 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo12 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo13 : vehiculo.asl {
-    beliefs: perfil(cooperativo), w(1.0), semilla(1)
+    beliefs: perfil(cooperativo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo14 : vehiculo.asl {
-    beliefs: perfil(cooperativo), w(1.0), semilla(1)
+    beliefs: perfil(cooperativo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo15 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo16 : vehiculo.asl {
-    beliefs: perfil(egoista), w(1.0), semilla(1)
+    beliefs: perfil(egoista), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo17 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo18 : vehiculo.asl {
-    beliefs: perfil(cooperativo), w(1.0), semilla(1)
+    beliefs: perfil(cooperativo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo19 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo20 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo21 : vehiculo.asl {
-    beliefs: perfil(cooperativo), w(1.0), semilla(1)
+    beliefs: perfil(cooperativo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo22 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo23 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo24 : vehiculo.asl {
-    beliefs: perfil(cooperativo), w(1.0), semilla(1)
+    beliefs: perfil(cooperativo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo25 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo26 : vehiculo.asl {
-    beliefs: perfil(egoista), w(1.0), semilla(1)
+    beliefs: perfil(egoista), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo27 : vehiculo.asl {
-    beliefs: perfil(egoista), w(1.0), semilla(1)
+    beliefs: perfil(egoista), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo28 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo29 : vehiculo.asl {
-    beliefs: perfil(cooperativo), w(1.0), semilla(1)
+    beliefs: perfil(cooperativo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo30 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo31 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo32 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo33 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo34 : vehiculo.asl {
-    beliefs: perfil(cooperativo), w(1.0), semilla(1)
+    beliefs: perfil(cooperativo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo35 : vehiculo.asl {
-    beliefs: perfil(egoista), w(1.0), semilla(1)
+    beliefs: perfil(egoista), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo36 : vehiculo.asl {
-    beliefs: perfil(egoista), w(1.0), semilla(1)
+    beliefs: perfil(egoista), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo37 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo38 : vehiculo.asl {
-    beliefs: perfil(reactivo), w(1.0), semilla(1)
+    beliefs: perfil(reactivo), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo39 : vehiculo.asl {
-    beliefs: perfil(egoista), w(1.0), semilla(1)
+    beliefs: perfil(egoista), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
   agent vehiculo40 : vehiculo.asl {
-    beliefs: perfil(egoista), w(1.0), semilla(1)
+    beliefs: perfil(egoista), w(1.0), c(20.0), f(2.0), semilla(1)
     focus: cruce.interseccion, cruce.gestor, cruce.reputacion, cruce.logger
     roles: cumplidor in g
   }
@@ -203,7 +203,7 @@ mas cruce {
     focus: cruce.interseccion
   }
   workspace cruce {
-    artifact interseccion: cruce.Interseccion("reputacion", "false", 20.0, 2.0, "true", 1000, 40, 1)
+    artifact interseccion: cruce.Interseccion("reputacion", "false", "true", 1000, 40, 1)
     artifact trafico: cruce.GeneradorTrafico("0.1", 1)
     artifact gestor: cruce.GestorInterseccion("ninguno", 10)
     artifact reputacion: cruce.Reputacion(0.8, 0.5)

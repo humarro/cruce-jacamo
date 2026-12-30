@@ -22,13 +22,14 @@ import jason.asSyntax.Atom;
  * Cruce físico (apartado 4.4 b). Hace de reloj de la simulación: en cada ronda pide las llegadas a
  * GeneradorTrafico, las asigna a vehículos libres de la población, actualiza GestorInterseccion,
  * publica el estado, espera las decisiones de las cabezas activas y resuelve la ronda.
+ * No evalúa utilidades: la matriz está en cada agente. Los costes que declara un vehículo al unirse solo se usan
+ * para medir el coste social y para la fase del óptimo de referencia.
  */
 public class Interseccion extends Artifact {
 
     // ---- parámetros
     private String modo;            // puro, reputacion, subasta, semaforo, optimo
     private boolean norma;          // prioridad a la derecha
-    private double C, F;            // coste de colisión y sanción
     private boolean impaciencia;    // w_i(tau) = w_i (1 + tau)
     private int rondas, poblacion;
     private long esperaMaxMs = 3000;
@@ -55,20 +56,21 @@ public class Interseccion extends Artifact {
 
     // ---- métricas agregadas
     private long viajes, vehColision, conflictos, sanciones, perdidas, timeouts, decisionesTot, decisionesConflicto, cumplen;
-    private double costeEspera;
+    private long bloqueos;          // rondas con cabezas activas en los dos ejes en las que nadie cruza
+    private long paradas;           // veces que se han detenido los vehículos que ya han cruzado (aproxima el consumo)
+    private double costeEspera, costeColisiones;
     private long retrasoTotal;
     private int tauMax;
 
     private ArtifactId trafico, reputacion, gestor, logger;
 
     private static final class Vehiculo {
-        double w; String perfil;
-        int rama = -1, llegada, llegadaCabeza; double coste; int sanciones;
+        double w, c; String perfil;     // w y c: costes que declara al unirse
+        int rama = -1, llegada, llegadaCabeza; double coste; int sanciones, paradas;
     }
 
-    void init(Object modoObj, Object norma, Object C, Object F, Object impaciencia, Object rondas, Object poblacion, Object semillaObj) {
+    void init(Object modoObj, Object norma, Object impaciencia, Object rondas, Object poblacion, Object semillaObj) {
         this.modo = modoObj.toString(); this.norma = Boolean.parseBoolean(norma.toString());
-        this.C = ((Number) C).doubleValue(); this.F = ((Number) F).doubleValue();
         this.impaciencia = Boolean.parseBoolean(impaciencia.toString());
         this.rondas = ((Number) rondas).intValue(); this.poblacion = ((Number) poblacion).intValue();
         int semilla = ((Number) semillaObj).intValue();
@@ -79,18 +81,18 @@ public class Interseccion extends Artifact {
             pCabeza[i] = defineObsProperty("cabeza", Ramas.ATOMOS[i], -1);
             pCola[i] = defineObsProperty("cola", Ramas.ATOMOS[i], (Object) new Object[0]);
         }
-        defineObsProperty("config", new Atom(modo), new Atom(String.valueOf(this.norma)), this.C, this.F, new Atom(String.valueOf(this.impaciencia)));
+        defineObsProperty("config", new Atom(modo), new Atom(String.valueOf(this.norma)), new Atom(String.valueOf(this.impaciencia)));
         pRonda = defineObsProperty("ronda", 0);
     }
 
     // ------------------------------------------------------------------ operaciones de los agentes
 
-    /** El vehículo se une a la población libre. Cuando está toda la población, empieza la simulación. */
+    /** El vehículo se une a la población libre y declara sus costes. Cuando está toda la población, empieza la simulación. */
     @OPERATION
-    void unirse(double w, Object perfil) {
+    void unirse(double w, double c, Object perfil) {
         String id = getCurrentOpAgentId().getAgentName();
         Vehiculo v = new Vehiculo();
-        v.w = w; v.perfil = perfil.toString();
+        v.w = w; v.c = c; v.perfil = perfil.toString();
         veh.put(id, v);
         libres.add(id);
         if (veh.size() == poblacion) {
@@ -181,6 +183,7 @@ public class Interseccion extends Artifact {
                 String id = libres.remove(rng.nextInt(libres.size()));
                 Vehiculo v = veh.get(id);
                 v.rama = i; v.llegada = ronda; v.coste = 0; v.sanciones = 0;
+                v.paradas = cola[i].size(); // avanza puesto a puesto: se detiene una vez por cada vehículo que tiene delante
                 cola[i].add(id);
             }
         }
@@ -220,10 +223,14 @@ public class Interseccion extends Artifact {
         int cabezas = 0;
         for (int i = 0; i < 4; i++) if (cabeza[i] != null) cabezas++;
         List<Integer> cruzan = new ArrayList<>();
-        boolean[] eje = new boolean[2];
+        boolean[] eje = new boolean[2], ejeActivo = new boolean[2];
         for (int i = 0; i < 4; i++) {
-            if (activa(i) && decisiones.get(cabeza[i])) { cruzan.add(i); eje[Ramas.eje(i)] = true; }
+            if (!activa(i)) continue;
+            ejeActivo[Ramas.eje(i)] = true;
+            if (decisiones.get(cabeza[i])) { cruzan.add(i); eje[Ramas.eje(i)] = true; }
         }
+        boolean bloqueo = ejeActivo[0] && ejeActivo[1] && cruzan.isEmpty();
+        if (bloqueo) bloqueos++;
         boolean choque = eje[0] && eje[1];
         if (choque) {
             int ns = 0, eo = 0;
@@ -231,7 +238,8 @@ public class Interseccion extends Artifact {
             conflictos += (long) ns * eo;
         }
 
-        // decisiones, sanciones y reputación
+        // decisiones, sanciones y reputación. Las señales llevan la ronda en la que ocurren: un agente puede procesarlas
+        // cuando ya se ha publicado la siguiente
         List<Integer> salen = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             if (!activa(i)) continue;
@@ -262,10 +270,11 @@ public class Interseccion extends Artifact {
             if (rivales > 0) { decisionesConflicto++; if (cumplio) cumplen++; }
             if (cruza) {
                 resultado = choque ? "colision" : "cruce";
-                if (sancion) { sanciones++; v.sanciones++; signal("sancion", new Atom(id), Ramas.ATOMOS[i]); }
+                if (sancion) { sanciones++; v.sanciones++; signal("sancion", new Atom(id), Ramas.ATOMOS[i], ronda); }
                 salen.add(i);
             } else {
                 resultado = "espera";
+                if (tau == 1) v.paradas++; // se detiene en la cabeza; si vuelve a ceder, ya estaba parado
                 v.coste += w;
                 costeEspera += w;
                 tauMax = Math.max(tauMax, tau);
@@ -280,7 +289,7 @@ public class Interseccion extends Artifact {
         // señales de cruce y colisión, y salida del cruce
         if (choque) {
             for (int a : cruzan) for (int b : cruzan)
-                if (a < b && Ramas.perpendiculares(a, b)) signal("colision", new Atom(cabeza[a]), new Atom(cabeza[b]));
+                if (a < b && Ramas.perpendiculares(a, b)) signal("colision", new Atom(cabeza[a]), new Atom(cabeza[b]), ronda);
         }
         for (int i : salen) {
             String id = cabeza[i];
@@ -289,9 +298,10 @@ public class Interseccion extends Artifact {
             int retraso = ronda - v.llegada - 1;
             viajes++;
             retrasoTotal += retraso;
-            if (choque) vehColision++;
+            paradas += v.paradas;
+            if (choque) { vehColision++; costeColisiones += v.c; }
             log("viajes", id + "," + v.perfil + "," + Ramas.NOMBRES[i] + "," + v.llegada + "," + v.llegadaCabeza + "," + ronda + ","
-                + retraso + "," + v.coste + "," + (choque ? 1 : 0) + "," + v.sanciones);
+                + retraso + "," + v.coste + "," + (choque ? 1 : 0) + "," + v.sanciones + "," + v.paradas);
             cola[i].poll();
             cabeza[i] = null;
             orden[i] = -1;
@@ -309,7 +319,7 @@ public class Interseccion extends Artifact {
                 costeEspera += v.w;
             }
         }
-        log("rondas", ronda + "," + cabezas + "," + esperadas.size() + "," + cruzan.size() + "," + (choque ? 1 : 0));
+        log("rondas", ronda + "," + cabezas + "," + esperadas.size() + "," + cruzan.size() + "," + (choque ? 1 : 0) + "," + (bloqueo ? 1 : 0));
     }
 
     private void log(String tipo, String linea) {
@@ -319,13 +329,15 @@ public class Interseccion extends Artifact {
     private void exportar() {
         int enSistema = 0;
         for (int i = 0; i < 4; i++) enSistema += cola[i].size();
-        double costeSocial = costeEspera + C * vehColision;
-        String cab = "modo,norma,C,F,impaciencia,rondas,poblacion,viajes,veh_colision,conflictos,sanciones,coste_espera,coste_social,"
-            + "retraso_medio,tau_max,decisiones,decisiones_conflicto,cumplimiento,perdidas,timeouts,en_sistema";
-        String fila = modo + "," + norma + "," + C + "," + F + "," + impaciencia + "," + rondas + "," + poblacion + "," + viajes + ","
+        double costeSocial = costeEspera + costeColisiones;
+        double cMedio = veh.values().stream().mapToDouble(v -> v.c).average().orElse(0);
+        String cab = "modo,norma,C,impaciencia,rondas,poblacion,viajes,veh_colision,conflictos,sanciones,coste_espera,coste_social,"
+            + "retraso_medio,tau_max,decisiones,decisiones_conflicto,cumplimiento,perdidas,timeouts,en_sistema,bloqueos,paradas";
+        String fila = modo + "," + norma + "," + cMedio + "," + impaciencia + "," + rondas + "," + poblacion + "," + viajes + ","
             + vehColision + "," + conflictos + "," + sanciones + "," + costeEspera + "," + costeSocial + ","
             + (viajes == 0 ? 0 : (double) retrasoTotal / viajes) + "," + tauMax + "," + decisionesTot + "," + decisionesConflicto + ","
-            + (decisionesConflicto == 0 ? 1.0 : (double) cumplen / decisionesConflicto) + "," + perdidas + "," + timeouts + "," + enSistema;
+            + (decisionesConflicto == 0 ? 1.0 : (double) cumplen / decisionesConflicto) + "," + perdidas + "," + timeouts + "," + enSistema
+            + "," + bloqueos + "," + paradas;
         try { execLinkedOp(logger, "exportarMetricas", cab, fila); } catch (OperationException e) { }
     }
 }

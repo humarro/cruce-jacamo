@@ -3,6 +3,7 @@ package cruce.ia;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.SplittableRandom;
 
 import jason.asSemantics.DefaultInternalAction;
 import jason.asSemantics.TransitionSystem;
@@ -14,6 +15,8 @@ import jason.asSyntax.Term;
 /**
  * cruce.ia.azar(Semilla, X): X es un número uniforme en [0, 1) de un generador propio de cada agente,
  * iniciado con su nombre y la semilla de la ejecución, para que las estrategias mixtas sean reproducibles.
+ * SplittableRandom mezcla los bits de la semilla: los nombres de los vehículos dan valores casi consecutivos, con los
+ * que Random devuelve casi el mismo primer número y los agentes dejarían de decidir de forma independiente.
  */
 public class azar extends DefaultInternalAction {
     private static final Map<String, Random> GEN = new HashMap<>();
@@ -24,7 +27,8 @@ public class azar extends DefaultInternalAction {
         long semilla = (long) ((NumberTerm) args[0]).solve();
         Random r;
         synchronized (GEN) {
-            r = GEN.computeIfAbsent(ag + "#" + semilla, k -> new Random(semilla * 1_000_003L + ag.hashCode()));
+            r = GEN.computeIfAbsent(ag + "#" + semilla,
+                k -> new Random(new SplittableRandom(semilla * 1_000_003L + ag.hashCode()).nextLong()));
         }
         double x;
         synchronized (r) { x = r.nextDouble(); }
