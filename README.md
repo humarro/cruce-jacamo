@@ -2,8 +2,6 @@
 
 Sistema multiagente que simula un cruce de cuatro ramas sin semáforos en el que cada vehículo autónomo decide, ronda a ronda, si **cede** o **cruza**. Compara el juego sin coordinación con tres mecanismos (norma de prioridad a la derecha, reputación y subasta de segundo precio), con un semáforo fijo como línea base y un coordinador óptimo como referencia.
 
-Proyecto de Multiagent Systems Foundations.
-
 ## Estructura
 
 | Ruta | Contenido |
